@@ -92,7 +92,7 @@ def make_mp4_with_tc(accession, file, kwvars):
     else:
         yadif = ""
     drawtext = '"drawtext=fontfile=' + r"'C\:\\Windows\\Fonts\\arial.ttf':timecode='"+ segment[-2:] + \
-        "\:00\:00\;00':r=29.97:x=(w-text_w)/2:y=(h-text_h)/1.2:fontcolor=white:fontsize=72:box=1:boxcolor=0x00000099"
+        r"\:00\:00\;00':r=29.97:x=(w-text_w)/2:y=(h-text_h)/1.2:fontcolor=white:fontsize=72:box=1:boxcolor=0x00000099"
     ffmpeg_cmd = 'ffmpeg -i ' + str(file) + \
             ' -map 0:v -map 0:a? -map -0:d? ' + \
             '-c:v libx264 -b:v 372k -r 29.97 -pix_fmt yuv420p ' + \
@@ -284,19 +284,18 @@ def rewrap_single_file_accession(accession, input_file, kwvars):
         return pres_file
 
 
-def make_preservation_wave_file(file, accession, kwvars):
+def make_preservation_wav(file, accession, kwvars):
     '''
     creates wav file with preservation specs
     '''
     logger.info("creating preservation wav file")
-    wav = file.with_name(accession + "_pres.wav")
+    pres_wav = file.with_name(file.stem + "_pres.wav")
     ffmpeg_cmd = 'ffmpeg -i ' + str(file) + \
-            ' -map 0 -c:a pcm_s16le -ar 48000 '
-            str(wav) + kwvars.ffmpeg_suffix
+            ' -map 0 -c:a pcm_s24le -ar:a 0 -y ' + str(pres_wav) #+ kwvars.ffmpeg_suffix
     ffmpeg_ok = run_ffmpeg(ffmpeg_cmd)
     if not ffmpeg_ok:
         return False
-    return wav
+    return pres_wav
 
 
 def make_access_mp3(file, accession, kwvars):
@@ -304,11 +303,10 @@ def make_access_mp3(file, accession, kwvars):
     creates mp3 file with access specs
     '''
     logger.info("creating access mp3 file")
-    mp3 = file.with_name(accession + "_access.mp3")
+    acc_mp3 = file.with_name(file.stem + "_access.mp3")
     ffmpeg_cmd = 'ffmpeg -i ' + str(file) + \
-            ' -dither_method triangular -out_sample_rate 96000 -b:a 192k '
-            str(mp3) + kwvars.ffmpeg_suffix
+            ' -dither_method triangular -ar:a 0 -b:a 192k -y ' + str(acc_mp3) #+ kwvars.ffmpeg_suffix
     ffmpeg_ok = run_ffmpeg(ffmpeg_cmd)
     if not ffmpeg_ok:
         return False
-    return mp3
+    return acc_mp3

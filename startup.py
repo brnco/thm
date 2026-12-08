@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 def get_files_for_ingest(kwvars):
     '''
-    parses hm_interviews and special_collections directories
+    parses hm_interviews, special_collections directories
     gets files to work on
     '''
     ingests = util.d({})

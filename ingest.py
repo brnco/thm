@@ -191,14 +191,17 @@ def make_derivatives(accession, input_file, kwvars):
 def process_audio_only_accession(accession_number, files, kwvars):
     '''
     manages the processing of an audio-only accession
+    we don't need to concat we can simply
+    force convert every input wav to pres spec
+    make derivatives
     '''
     _files = []
     for file in files:
-        _file = transcodes.make_preservation_wave_file(file, accession_number, kwvars)
-        _files.append(file)
-    for file in _files:
-        _file = transcodes.make_access_mp3(file, accession_number, kwvars)
-        _files.append(file)
+        pres_wav = transcodes.make_preservation_wav(file, accession_number, kwvars)
+        _files.append(pres_wav)
+    for file in files:
+        acc_mp3 = transcodes.make_access_mp3(file, accession_number, kwvars)
+        _files.append(acc_mp3)
     return _files
 
 
@@ -213,7 +216,7 @@ def process_accession(accession_number, files, kwvars):
     files variable changes value based on output from transcodes:
     input is list of raw files in accession directory
     input files have their full paths
-    output is list of single concatenated file, named for accession_pres.mov
+    output is list of derivatives and single concatenated file, named for accession_pres.mxf
     output is also full path
     '''
     accession_fullpath = files[0].parent
@@ -262,7 +265,8 @@ def process_accession(accession_number, files, kwvars):
 
 def get_codecs_frameformat_size(accession_to_process, kwvars):
     '''
-    gets the codec info, frame format, and frame size
+    manages the process of getting this info:
+    if video stream exists, codec, frame format, and frame size
     sets relevant transcode vars in kwvars
     '''
     accession_number = next(iter(accession_to_process))
@@ -276,7 +280,7 @@ def get_codecs_frameformat_size(accession_to_process, kwvars):
     logger.info("checking input files for valid preservation codecs")
     for file in accession_to_process[accession_number]:
         logger.info(f"testing {file} for presence of video stream")
-        has_video_stream = file_validation_detect_video_stream(file)
+        has_video_stream = file_validation.detect_video_stream(file)
         if has_video_stream:
             break
         else:

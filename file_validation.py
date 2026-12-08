@@ -29,7 +29,9 @@ def detect_video_stream(file):
         else:
             output = output.stdout.decode("utf-8")
             if "video" in output:
+                logger.info("video detected")
                 return True
+            logger.info("no video detected")
             return False
     except Exception as e:
         logger.error("there was an issue running ffmpeg")
