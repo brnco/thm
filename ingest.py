@@ -203,12 +203,7 @@ def process_audio_only_accession(accession_number, files, kwvars):
     for file in wav_files:
         acc_mp3 = transcodes.make_access_mp3(file, accession_number, kwvars)
         mp3_files.append(acc_mp3)
-    logger.debug("wav files")
-    logger.debug(wav_files)
-    logger.debug("mp3_files")
-    logger.debug(mp3_files)
     _files = wav_files + mp3_files
-    input(_files)
     return _files
 
 
