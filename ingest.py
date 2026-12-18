@@ -195,13 +195,20 @@ def process_audio_only_accession(accession_number, files, kwvars):
     force convert every input wav to pres spec
     make derivatives
     '''
-    _files = []
+    wav_files = []
+    mp3_files = []
     for file in files:
         pres_wav = transcodes.make_preservation_wav(file, accession_number, kwvars)
-        _files.append(pres_wav)
-    for file in files:
+        wav_files.append(pres_wav)
+    for file in wav_files:
         acc_mp3 = transcodes.make_access_mp3(file, accession_number, kwvars)
-        _files.append(acc_mp3)
+        mp3_files.append(acc_mp3)
+    logger.debug("wav files")
+    logger.debug(wav_files)
+    logger.debug("mp3_files")
+    logger.debug(mp3_files)
+    _files = wav_files + mp3_files
+    input(_files)
     return _files
 
 
@@ -286,7 +293,7 @@ def get_codecs_frameformat_size(accession_to_process, kwvars):
         else:
             kwvars.audio_only = True
             if file.suffix.lower() == '.wav':
-                has_pcm_audio = file_validation.detect_pcm_audio(file, kwvars)
+                has_pcm_audio = file_validation.detect_pcm(file, kwvars)
                 if has_pcm_audio:
                     kwvars.reencode_audio = False
             else:
@@ -347,7 +354,7 @@ def init_log_accession(accession_number, kwvars):
         log_filepath.unlink()
     message_format = logging.Formatter('%(asctime)s %(levelname)s: %(message)s',\
             datefmt='%Y-%m-%d %H:%M:%S')
-    log_handler = logging.FileHandler(str(log_filepath))
+    log_handler = logging.FileHandler(str(log_filepath), encoding="utf-8")
     log_handler.setFormatter(message_format)
     log_handler.setLevel(logging.INFO)
     logger.addHandler(log_handler)
@@ -373,7 +380,7 @@ def init_log_full_run(kwvars):
         print(kwvars.config.logs_path)
         print("alternatively, change the logs location in post-processing config txt file")
         return False
-    log_handler = logging.FileHandler(log_filepath)
+    log_handler = logging.FileHandler(log_filepath, encoding="utf-8")
     log_handler.setFormatter(message_format)
     log_handler.setLevel(logging.DEBUG)
     logger.addHandler(log_handler)

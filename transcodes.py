@@ -38,9 +38,34 @@ def format_ffmpeg_log(fflog_path):
     formats accession-number_ffmpeg.log for THM log file
     '''
     fflog_raw = []
+    try:
+        with open(str(fflog_path), "r", encoding="utf-8", errors="replace") as ffmpeg_log:
+            for line in ffmpeg_log:
+                if line.lstrip().startswith("frame"):
+                    break
+                fflog_raw.append(line)
+
+        fflog_proc = ''.join(fflog_raw)
+
+        logger.debug(fflog_proc)
+        fflog_path.unlink()
+        return True
+
+    except Exception as e:
+        logger.error("there was an issue formatting the ffmpeg log")
+        logger.error(traceback.format_exc())
+        return False
+
+
+def _format_ffmpeg_log(fflog_path):
+    '''
+    trying something new 2026-12-17 - this version is old
+    formats accession-number_ffmpeg.log for THM log file
+    '''
+    fflog_raw = []
     fflog_proc = ''
     try:
-        with open(str(fflog_path),"r") as ffmpeg_log:
+        with open(str(fflog_path),"r", errors="replace") as ffmpeg_log:
             while True:
                 line = ffmpeg_log.readline()
                 if not line.startswith("frame"):
@@ -71,6 +96,7 @@ def run_ffmpeg(cmd):
             return False
         else:
             ffmpeg_log_path = get_ffmpeg_log_path(cmd)
+            logger.debug(ffmpeg_log_path)
             format_ffmpeg_log(ffmpeg_log_path)
             logger.info("ffmpeg ran successfully")
             return True
@@ -290,11 +316,11 @@ def make_preservation_wav(file, accession, kwvars):
     '''
     logger.info("creating preservation wav file")
     pres_wav = file.with_name(file.stem + "_pres.wav")
-    if not kwvars.reencode_audio and file.suffix.lower() == 'wav':
+    if not kwvars.reencode_audio:
         file.rename(pres_wav)
         return pres_wav
     ffmpeg_cmd = 'ffmpeg -i ' + str(file) + \
-            ' -map 0 -c:a pcm_s24le -ar:a 0 -y ' + str(pres_wav) #+ kwvars.ffmpeg_suffix
+            ' -map 0 -c:a pcm_s24le -ar:a 0 -y ' + str(pres_wav) + kwvars.ffmpeg_suffix
     ffmpeg_ok = run_ffmpeg(ffmpeg_cmd)
     if not ffmpeg_ok:
         return False
@@ -308,7 +334,7 @@ def make_access_mp3(file, accession, kwvars):
     logger.info("creating access mp3 file")
     acc_mp3 = file.with_name(file.stem + "_access.mp3")
     ffmpeg_cmd = 'ffmpeg -i ' + str(file) + \
-            ' -dither_method triangular -ar:a 0 -b:a 192k -y ' + str(acc_mp3) #+ kwvars.ffmpeg_suffix
+            ' -dither_method triangular -ar:a 0 -b:a 192k -y ' + str(acc_mp3) + kwvars.ffmpeg_suffix
     ffmpeg_ok = run_ffmpeg(ffmpeg_cmd)
     if not ffmpeg_ok:
         return False

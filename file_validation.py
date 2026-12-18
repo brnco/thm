@@ -39,8 +39,6 @@ def detect_video_stream(file):
         return False
 
 
-
-
 def detect_video_codec(file, kwvars):
     '''
     detects if video codec is valid for presevration
@@ -78,7 +76,6 @@ def detect_pcm(file, kwvars):
     logger.info("checking for PCM audio in file")
     logger.info("%s",file)
     logger.debug("mediaconch -p " + str(mediaconch_pcm_policy) + " " + str(file))
-    #output = subprocess.run(['mediaconch','-p',str(mediaconch_pcm_policy),str(file)],capture_output=True,shell=True)
     output = subprocess.run('mediaconch -p ' + str(mediaconch_pcm_policy) + " " + str(file),
                             capture_output=True, shell=True)
     logger.debug(output.stdout.decode('utf-8'))
