@@ -290,6 +290,9 @@ def make_preservation_wav(file, accession, kwvars):
     '''
     logger.info("creating preservation wav file")
     pres_wav = file.with_name(file.stem + "_pres.wav")
+    if not kwvars.reencode_audio and file.suffix.lower() == 'wav':
+        file.rename(pres_wav)
+        return pres_wav
     ffmpeg_cmd = 'ffmpeg -i ' + str(file) + \
             ' -map 0 -c:a pcm_s24le -ar:a 0 -y ' + str(pres_wav) #+ kwvars.ffmpeg_suffix
     ffmpeg_ok = run_ffmpeg(ffmpeg_cmd)

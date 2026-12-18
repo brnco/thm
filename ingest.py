@@ -285,6 +285,12 @@ def get_codecs_frameformat_size(accession_to_process, kwvars):
             break
         else:
             kwvars.audio_only = True
+            if file.suffix.lower() == '.wav':
+                has_pcm_audio = file_validation.detect_pcm_audio(file, kwvars)
+                if has_pcm_audio:
+                    kwvars.reencode_audio = False
+            else:
+                kwvars.reencode_audio = True
             return kwvars
     for file in accession_to_process[accession_number]:
         logger.info(f"testing {file} for valid preservation video codec")
@@ -299,7 +305,7 @@ def get_codecs_frameformat_size(accession_to_process, kwvars):
         else:
             kwvars.reencode_video = False
     '''
-    check files for pcm audio
+    check video files for pcm audio
     '''
     logger.info("checking input files for pcm audio")
     for file in accession_to_process[accession_number]:
