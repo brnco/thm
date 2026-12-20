@@ -528,7 +528,9 @@ def main():
             {A2022_012_001_001:['D:/file1.mov','D:/file2.mov'],A2022_034_001_001:['D:/file3.mov', 'D/:file4.mov']}
             '''
             accession_to_process = startup.get_files_for_ingest(kwvars)
+            logger.debug(accession_to_process)
             accession_number = next(iter(accession_to_process))
+            logger.debug(accession_number)
             accession_fullpath = accession_to_process[accession_number][0].parent
             '''
             if a directory has files copying into it
