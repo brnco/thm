@@ -121,7 +121,11 @@ def detect_files_at_path(accession_path, kwvars):
         and not any(part.startswith('$') for part in path.parts) \
         and path.suffix in kwvars.config.filetypes.input]
     for path in accession_path.glob('*.*'):
-        logger.debug(path)
+        if not any(part.startswith('.') for part in path.parts):
+            if not any(part.startswith('Thumbs.db') for part in path.parts):
+                if not any(part.startswith('$') for part in path.parts):
+                    if path.suffix in kwvars.config.filetypes.input:
+                        logger.debug(path)
     return raw_captures
 
 
